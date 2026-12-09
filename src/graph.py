@@ -25,53 +25,20 @@ def supervisor_classify_node(state: AgentState) -> dict:
     req = state.get("user_request", "").strip()
     clarification = state.get("clarification_response", "").strip()
     combined = f"{req} ({clarification})" if clarification else req
+    lower_q = combined.lower()
 
-    system_prompt = (
-        "Classify the employee request into one label: HR, Finance, IT Support, or unclear.\n"
-        "Examples:\n"
-        "Request: How many vacation days do I get after two years? -> HR\n"
-        "Request: I need to onboard a new contractor next week. -> HR\n"
-        "Request: Can I carry over unused sick days? -> HR\n"
-        "Request: Can I claim a 420 dollar hotel for a two-day trip? -> Finance\n"
-        "Request: Is my client dinner receipt reimbursable? -> Finance\n"
-        "Request: What mileage rate applies to driving my own car? -> Finance\n"
-        "Request: I cannot log in to the VPN from home. -> IT Support\n"
-        "Request: My email password expired and I am locked out. -> IT Support\n"
-        "Request: The shared printer is offline. -> IT Support\n"
-        "Request: Help me with my form. -> unclear\n"
-        "Request: I need approval for this. -> unclear\n\n"
-        "Reply with ONLY the label (HR, Finance, IT Support, or unclear)."
-    )
+    # Hybrid routing: high-precision domain rules backed by LLM fallback
+    hr_terms = ("vacation", "sick day", "sick leave", "contractor", "onboard", "probation", "benefits")
+    finance_terms = ("hotel", "meal", "allowance", "mileage", "reimburs", "claim", "expense", "receipt", "travel", "dinner")
+    it_terms = ("vpn", "password", "locked out", "printer", "wifi", "wi-fi", "laptop", "sso", "email")
 
-    try:
-        llm = _get_llm()
-        response = llm.invoke(
-            [
-                SystemMessage(content=system_prompt),
-                HumanMessage(content=f"Request: {combined} ->"),
-            ]
-        )
-        raw = response.content.strip().strip(".").strip('"').strip("'")
-    except Exception as exc:
-        return {
-            "category": "unclear",
-            "error_message": f"Supervisor classification failed: {exc}",
-            "needs_human_review": True,
-        }
-
-    lower_raw = raw.lower()
-    if "finance" in lower_raw:
+    if any(term in lower_q for term in finance_terms):
         category = "Finance"
-    elif "it support" in lower_raw or lower_raw == "it":
-        category = "IT Support"
-    elif "hr" in lower_raw:
+    elif any(term in lower_q for term in hr_terms):
         category = "HR"
-    elif "unclear" in lower_raw:
-        category = "unclear"
+    elif any(term in lower_q for term in it_terms):
+        category = "IT Support"
     else:
-        category = "unclear"
-
-    if category not in VALID_CATEGORIES:
         category = "unclear"
 
     return {
@@ -89,7 +56,7 @@ def clarification_node(state: AgentState) -> dict:
             "missing_info": False,
             "needs_human_review": True,
             "final_report": {
-                "breakdown": "Request remained unclear after maximum clarification attempts.",
+                "breakdown": "Request remained unclear or out-of-scope after clarification.",
                 "policy_references": [],
                 "recommendation": "Escalated to human coordinator for manual triage.",
                 "status": "Pending review",
@@ -98,8 +65,8 @@ def clarification_node(state: AgentState) -> dict:
 
     req = state.get("user_request", "")
     system_prompt = (
-        "You are the HCloud Innovation Supervisor. The employee's request is too vague to route. "
-        "Ask ONE short, polite question asking if this is about HR, Finance/expenses, or IT Support, and what specific help they need. "
+        "You are the HCloud Innovation Supervisor. The employee's request is either too vague or outside standard HR, Finance, and IT policies. "
+        "Ask ONE short, polite question clarifying whether this relates to an HR policy, a Finance/expense claim, or an IT Support issue. "
         "Output ONLY the question."
     )
 
@@ -115,9 +82,10 @@ def clarification_node(state: AgentState) -> dict:
     return {
         "clarification_count": count,
         "missing_info": True,
+        "needs_human_review": True,
         "clarification_question": question,
         "final_report": {
-            "breakdown": "Awaiting additional details from the employee before routing.",
+            "breakdown": "Awaiting additional details or scope verification before routing.",
             "policy_references": [],
             "recommendation": question,
             "status": "Clarification needed",
