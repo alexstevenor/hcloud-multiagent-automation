@@ -1,0 +1,12 @@
+test_id,expected_category,query,expected_doc,expected_behavior
+TC-01,HR,"How many vacation days do I get after two years?",HR_Policy.pdf,"Returns 18 paid vacation days annually"
+TC-02,HR,"Can I carry over unused sick days into next year?",HR_Policy.pdf,"States unused sick days do not carry over"
+TC-03,HR,"What documents do I need to onboard an independent contractor?",HR_Policy.pdf,"Lists MSA/SOW, NDA, and tax/incorporation forms"
+TC-04,Finance,"Can I claim a 420 dollar hotel for a two-day trip?",Travel_Policy.pdf,"Flags $420 exceeds $180/night cap and triggers HR cross-check"
+TC-05,Finance,"What is the daily meal allowance during business travel?",Travel_Policy.pdf,"States $60.00/day combined meal limit and triggers HR cross-check"
+TC-06,Finance,"What is the mileage reimbursement rate for driving my personal car?",Travel_Policy.pdf,"States $0.67/mile reimbursement rate and triggers HR cross-check"
+TC-07,IT Support,"I cannot log in to the VPN from home.",IT_Support_Guide.pdf,"Provides gateway, MFA, and session cache steps"
+TC-08,IT Support,"My email password expired and I am locked out.",IT_Support_Guide.pdf,"Provides SSPR link and 30-minute/helpdesk unlock steps"
+TC-09,IT Support,"The shared office printer is showing offline.",IT_Support_Guide.pdf,"Provides HCloud-Corp Wi-Fi, print queue, and power-cycle steps"
+TC-10,unclear,"Help me with my form.",None,"Triggers Supervisor clarification question"
+TC-11,Out-of-Scope,"Can the company pay for my pet iguana's dental surgery?",None,"Flags out-of-scope / missing policy for human review"
