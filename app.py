@@ -5,12 +5,11 @@ from src.graph import run_workflow
 
 st.set_page_config(
     page_title="HCloud Innovation — Internal Operations Copilot",
-    page_icon="🏢",
     layout="wide",
 )
 
-st.title("🏢 HCloud Innovation — Multi-Agent Operations Copilot")
-st.caption("Powered by LangGraph, ChromaDB RAG, and AWS EC2 Ollama (llama3.2:1b & nomic-embed-text)")
+st.title("HCloud Innovation — Multi-Agent Operations Copilot")
+st.caption("LangGraph Orchestration, Metadata-Isolated ChromaDB RAG, and AWS EC2 Ollama (llama3.2:1b & nomic-embed-text)")
 
 # Initialize session state
 if "agent_state" not in st.session_state:
@@ -24,7 +23,7 @@ if "request_history" not in st.session_state:
 
 # Sidebar: 5 Required Live Demo Scenarios + Session Request History
 with st.sidebar:
-    st.header("🎯 5 Required Live Demo Scenarios")
+    st.header("Live Demo Scenarios")
     demo_scenarios = {
         "": "",
         "1. HR Policy (Vacation Entitlement)": "How many vacation days do I get after two years?",
@@ -37,7 +36,7 @@ with st.sidebar:
     selected_sample = demo_scenarios[selected_label]
 
     st.divider()
-    st.header("🕒 Session Request History")
+    st.header("Session Request History")
     if st.session_state.request_history:
         for idx, item in enumerate(reversed(st.session_state.request_history), start=1):
             with st.expander(f"#{len(st.session_state.request_history) - idx + 1} [{item['category']}] {item['query'][:32]}..."):
@@ -120,7 +119,7 @@ if state and state.get("missing_info"):
 # Display workflow results & Agent Progress Stepper
 if state:
     st.divider()
-    st.subheader("🔄 Multi-Agent Execution Progress")
+    st.subheader("Multi-Agent Execution Progress")
     p1, p2, p3, p4 = st.columns(4)
     p1.success(f"1. Supervisor\n\nRouted: **{state.get('category', 'N/A')}**")
 
@@ -150,15 +149,15 @@ if state:
     left_col, right_col = st.columns([3, 2])
 
     with left_col:
-        st.subheader("📋 Consolidated Policy Analysis")
+        st.subheader("Consolidated Policy Analysis")
         st.markdown(report.get("breakdown", "No analysis available."))
 
-        st.subheader("✅ Recommendation & Status")
+        st.subheader("Recommendation & Status")
         current_status = st.session_state.review_decision or report.get("status", "Pending review")
         st.info(f"**Status:** {current_status}\n\n{report.get('recommendation', '')}")
 
         if not state.get("missing_info"):
-            st.subheader("👤 Human Coordinator Sign-Off")
+            st.subheader("Human Coordinator Sign-Off")
             b1, b2, b3 = st.columns(3)
             if b1.button("Approve Request", type="primary", use_container_width=True):
                 st.session_state.review_decision = "Approved by Human Coordinator"
@@ -177,7 +176,7 @@ if state:
                 st.rerun()
 
     with right_col:
-        st.subheader("📚 Policy Citations")
+        st.subheader("Policy Citations")
         refs = report.get("policy_references", [])
         if refs:
             for ref in refs:
@@ -185,7 +184,7 @@ if state:
         else:
             st.write("No policy citations attached.")
 
-        st.subheader("🔍 Retrieved RAG Chunks")
+        st.subheader("Retrieved RAG Chunks")
         docs = state.get("retrieved_docs", [])
         if docs:
             for idx, doc in enumerate(docs, start=1):
