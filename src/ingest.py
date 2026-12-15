@@ -4,37 +4,32 @@ from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_ollama import OllamaEmbeddings
 from langchain_chroma import Chroma
+from src.config import OLLAMA_BASE_URL, EMBED_MODEL, CHROMA_DIR, POLICIES_DIR
 
-from src.config import (
-    OLLAMA_BASE_URL,
-    EMBED_MODEL,
-    CHROMA_PERSIST_DIR,
-    COLLECTION_NAME,
-    POLICIES_DIR,
-)
-
-POLICY_DEPARTMENTS = {
-    "HR_Policy.pdf": "HR",
-    "Travel_Policy.pdf": "Finance",
-    "Expense_Policy.pdf": "Finance",
-    "IT_Support_Guide.pdf": "IT Support",
+POLICY_DEPARTMENT_MAP = {
+    "HCloud Innovation - HR Policy.pdf": "HR",
+    "HCloud Innovation - Travel Policy.pdf": "Finance",
+    "HCloud Innovation - Expense Policy.pdf": "Finance",
+    "HCloud Innovation - IT Support Guide.pdf": "IT Support",
 }
 
 
 def ingest_policies() -> None:
+    if os.path.exists(CHROMA_DIR):
+        shutil.rmtree(CHROMA_DIR)
+
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=900,
         chunk_overlap=150,
     )
 
     all_chunks = []
+    for filename, department in POLICY_DEPARTMENT_MAP.items():
+        file_path = os.path.join(POLICIES_DIR, filename)
+        if not os.path.exists(file_path):
+            raise FileNotFoundError(f"Missing policy file: {file_path}")
 
-    for filename, department in POLICY_DEPARTMENTS.items():
-        filepath = os.path.join(POLICIES_DIR, filename)
-        if not os.path.exists(filepath):
-            raise FileNotFoundError(f"Missing policy file: {filepath}")
-
-        loader = PyPDFLoader(filepath)
+        loader = PyPDFLoader(file_path)
         pages = loader.load()
         chunks = splitter.split_documents(pages)
 
@@ -44,10 +39,7 @@ def ingest_policies() -> None:
             chunk.metadata["page"] = chunk.metadata.get("page", 0) + 1
 
         all_chunks.extend(chunks)
-        print(f"Loaded {filename} -> {len(chunks)} chunks tagged as '{department}'")
-
-    if os.path.exists(CHROMA_PERSIST_DIR):
-        shutil.rmtree(CHROMA_PERSIST_DIR)
+        print(f"Indexed {len(chunks)} chunks from {filename} -> department='{department}'")
 
     embeddings = OllamaEmbeddings(
         base_url=OLLAMA_BASE_URL,
@@ -57,11 +49,9 @@ def ingest_policies() -> None:
     Chroma.from_documents(
         documents=all_chunks,
         embedding=embeddings,
-        persist_directory=CHROMA_PERSIST_DIR,
-        collection_name=COLLECTION_NAME,
+        persist_directory=CHROMA_DIR,
     )
-
-    print(f"\nSuccessfully indexed {len(all_chunks)} total chunks into '{CHROMA_PERSIST_DIR}'.")
+    print(f"\nSuccessfully stored {len(all_chunks)} total chunks in {CHROMA_DIR}")
 
 
 if __name__ == "__main__":
