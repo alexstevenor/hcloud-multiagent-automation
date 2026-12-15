@@ -4,7 +4,13 @@ from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_ollama import OllamaEmbeddings
 from langchain_chroma import Chroma
-from src.config import OLLAMA_BASE_URL, EMBED_MODEL, CHROMA_DIR, POLICIES_DIR
+from src.config import (
+    OLLAMA_BASE_URL,
+    EMBED_MODEL,
+    CHROMA_PERSIST_DIR,
+    COLLECTION_NAME,
+    POLICIES_DIR,
+)
 
 POLICY_DEPARTMENT_MAP = {
     "HCloud Innovation - HR Policy.pdf": "HR",
@@ -15,8 +21,8 @@ POLICY_DEPARTMENT_MAP = {
 
 
 def ingest_policies() -> None:
-    if os.path.exists(CHROMA_DIR):
-        shutil.rmtree(CHROMA_DIR)
+    if os.path.exists(CHROMA_PERSIST_DIR):
+        shutil.rmtree(CHROMA_PERSIST_DIR)
 
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=900,
@@ -49,9 +55,10 @@ def ingest_policies() -> None:
     Chroma.from_documents(
         documents=all_chunks,
         embedding=embeddings,
-        persist_directory=CHROMA_DIR,
+        persist_directory=CHROMA_PERSIST_DIR,
+        collection_name=COLLECTION_NAME,
     )
-    print(f"\nSuccessfully stored {len(all_chunks)} total chunks in {CHROMA_DIR}")
+    print(f"\nSuccessfully stored {len(all_chunks)} total chunks in '{COLLECTION_NAME}' at {CHROMA_PERSIST_DIR}")
 
 
 if __name__ == "__main__":
