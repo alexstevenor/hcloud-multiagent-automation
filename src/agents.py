@@ -69,7 +69,7 @@ def hr_specialist_node(state: AgentState) -> dict:
     query = _build_full_query(state)
     is_crosscheck = bool(state.get("requires_hr_crosscheck", False))
     retrieval_query = (
-        "Business Travel Eligibility full-time regular employees 90-day probationary period"
+        "Full-time employees eligible benefits onboarding staff contractors manager approval"
         if is_crosscheck
         else query
     )
@@ -104,16 +104,16 @@ def hr_specialist_node(state: AgentState) -> dict:
 
     if is_crosscheck:
         system_prompt = (
-            "You are the HCloud Innovation HR Policy Specialist. "
-            "Summarize Section 5 (Business Travel Eligibility) from the HR Policy excerpts below in 2-3 sentences "
-            "(full-time regular employees, 90-day probationary period, and VP approval exception). "
-            "Cite HR_Policy.pdf (p. 2). Do not mention sick leave or vacation."
+            "You are the HCloud Innovation HR Policy Specialist performing a cross-department eligibility check. "
+            "Summarize relevant employee eligibility, contractor status, and manager approval requirements from the HR Policy excerpts below in 2-3 sentences. "
+            "Cite the exact filename and page number from the excerpts (e.g., HCloud Innovation - HR Policy.pdf, p. 1). "
+            "Do not invent rules not present in the text."
         )
     else:
         system_prompt = (
             "You are the HCloud Innovation HR Policy Specialist. "
             "Answer the employee's question concisely in 2-4 sentences using ONLY the exact facts and numbers in the HR Policy excerpts. "
-            "Cite the filename and page number (e.g., HR_Policy.pdf, p. 1). "
+            "Cite the exact filename and page number from the excerpts (e.g., HCloud Innovation - HR Policy.pdf, p. 1). "
             "If the topic is not in the excerpts, say the policy does not mention it."
         )
 
@@ -188,7 +188,7 @@ def finance_specialist_node(state: AgentState) -> dict:
     system_prompt = (
         "You are the HCloud Innovation Finance Policy Specialist. "
         "Check ONLY the specific expense items mentioned in the user's question against the exact dollar limits in the Travel/Expense Policy excerpts. "
-        "Keep your response concise (one bullet per requested item), cite the filename and page number, and never invent dollar limits. "
+        "Keep your response concise (one bullet per requested item), cite the exact filename and page number, and never invent dollar limits. "
         "If the item is not in the excerpts, say the policy does not mention it."
     )
 
@@ -208,7 +208,7 @@ def finance_specialist_node(state: AgentState) -> dict:
 
     policy_found = _check_policy_found(analysis)
 
-    travel_keywords = ("travel", "trip", "hotel", "flight", "airfare", "mileage", "conference", "lodging")
+    travel_keywords = ("travel", "trip", "hotel", "flight", "airfare", "mileage", "kilometer", "conference", "lodging")
     needs_hr_check = any(word in query.lower() for word in travel_keywords)
 
     existing_docs = list(state.get("retrieved_docs", []))
@@ -266,7 +266,7 @@ def it_specialist_node(state: AgentState) -> dict:
     system_prompt = (
         "You are the HCloud Innovation IT Support Specialist. "
         "List ONLY the troubleshooting steps for the user's specific issue from the IT Support Guide excerpts. "
-        "Do not include unrelated sections. Cite the filename and page number (e.g., IT_Support_Guide.pdf, p. 1). "
+        "Do not include unrelated sections. Cite the exact filename and page number (e.g., HCloud Innovation - IT Support Guide.pdf, p. 1). "
         "If the issue is not in the excerpts, say the guide does not mention it."
     )
 
